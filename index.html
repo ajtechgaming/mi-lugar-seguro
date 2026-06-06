@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mi Lugar Seguro — Laura</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  background: #08051a;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#stars-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.scene {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 60px;
+}
+
+/* LUNA */
+.moon-wrap {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  margin-top: 10px;
+  flex-shrink: 0;
+}
+.moon {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fffde7 0%, #fff9c4 28%, #fff176 55%, #fdd835 80%, #f9a825 100%);
+  box-shadow:
+    0 0 38px 10px rgba(253,216,53,0.42),
+    0 0 80px 28px rgba(253,216,53,0.22),
+    0 0 140px 55px rgba(253,216,53,0.1);
+  position: absolute;
+  bottom: 0; left: 5px;
+}
+
+/* TARJETA */
+.card {
+  background: rgba(255,255,255,0.075);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 26px;
+  padding: 30px 24px 34px;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 22px;
+  box-shadow:
+    0 8px 40px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 0 -1px 0 rgba(255,255,255,0.04);
+}
+
+/* NOMBRE al inicio — destacado, fuera del typewriter */
+.name-display {
+  text-align: center;
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(253,216,53,0.2);
+}
+.name-label {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: rgba(253,216,53,0.7);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 6px;
+}
+.name-main {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #fdd835;
+  line-height: 1.3;
+  text-shadow:
+    0 0 30px rgba(253,216,53,0.6),
+    0 0 60px rgba(253,216,53,0.25);
+  display: block;
+  letter-spacing: 0.02em;
+}
+.name-deco {
+  display: block;
+  font-size: 1rem;
+  margin-top: 4px;
+  opacity: 0.7;
+  letter-spacing: 0.35em;
+  color: rgba(253,216,53,0.65);
+  font-weight: 400;
+  font-style: italic;
+}
+
+/* TEXTO typewriter */
+#tw-text {
+  color: rgba(255,255,255,0.9);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.95;
+  text-align: center;
+  min-height: 160px;
+  white-space: pre-wrap;
+  letter-spacing: 0.01em;
+}
+
+.cursor {
+  display: inline-block;
+  width: 1.5px; height: 1.1em;
+  background: rgba(253,216,53,0.9);
+  vertical-align: middle;
+  margin-left: 1px;
+  animation: blink 0.85s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* BOTÓN CTA */
+.cta-btn {
+  display: block;
+  width: 100%;
+  margin-top: 26px;
+  padding: 15px 20px;
+  background: linear-gradient(135deg, #6d28d9 0%, #a855f7 50%, #ec4899 100%);
+  border: none;
+  border-radius: 50px;
+  color: #fff;
+  font-size: 1.05rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: transform 0.15s;
+  animation: btnpulse 2.2s ease-in-out infinite;
+}
+.cta-btn:active { transform: scale(0.97); }
+@keyframes btnpulse {
+  0%,100% { box-shadow: 0 4px 24px rgba(168,85,247,0.45); }
+  50%      { box-shadow: 0 4px 44px rgba(168,85,247,0.8), 0 0 60px rgba(236,72,153,0.3); }
+}
+
+/* PREGUNTA */
+.q-text {
+  color: #fff;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.2rem;
+  text-align: center;
+  line-height: 1.65;
+  margin-bottom: 28px;
+  text-shadow: 0 0 20px rgba(168,85,247,0.5);
+}
+.choices { display: flex; gap: 14px; justify-content: center; }
+.ch-btn {
+  flex: 1; max-width: 150px;
+  padding: 17px 10px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  font-size: 1.05rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: all 0.22s;
+  opacity: 0;
+  animation: capop 0.5s ease forwards;
+}
+.ch-btn:nth-child(2) { animation-delay: 0.2s; }
+.ch-btn:hover, .ch-btn:active {
+  background: rgba(168,85,247,0.35);
+  border-color: rgba(168,85,247,0.65);
+  transform: scale(1.05);
+}
+@keyframes capop {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* FINAL */
+.final-card { text-align: center; animation: finpop 1s ease forwards; }
+@keyframes finpop {
+  from { opacity: 0; transform: scale(0.88); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.heartbeat {
+  font-size: 3.4rem;
+  display: block;
+  margin: 0 auto 20px;
+  animation: hb 1.2s ease-in-out infinite;
+}
+@keyframes hb {
+  0%,100% { transform: scale(1); }
+  14%     { transform: scale(1.28); }
+  28%     { transform: scale(1); }
+  42%     { transform: scale(1.18); }
+  56%     { transform: scale(1); }
+}
+.final-text {
+  color: rgba(255,255,255,0.93);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.95;
+  text-align: center;
+  white-space: pre-wrap;
+}
+.gold {
+  color: #fdd835;
+  font-weight: 600;
+  text-shadow: 0 0 16px rgba(253,216,53,0.55);
+}
+
+/* Botón WhatsApp */
+.wa-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 28px;
+  padding: 15px 20px;
+  background: linear-gradient(135deg, #25D366, #128C7E);
+  border: none;
+  border-radius: 50px;
+  color: #fff;
+  font-size: 1rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  animation: wapulse 2s ease-in-out infinite;
+  transition: transform 0.15s;
+}
+.wa-btn:active { transform: scale(0.97); }
+@keyframes wapulse {
+  0%,100% { box-shadow: 0 4px 22px rgba(37,211,102,0.4); }
+  50%      { box-shadow: 0 4px 38px rgba(37,211,102,0.72); }
+}
+.wa-icon {
+  width: 22px; height: 22px; flex-shrink: 0;
+}
+
+/* Corazones flotantes */
+.fheart {
+  position: fixed;
+  pointer-events: none;
+  font-size: 1.5rem;
+  z-index: 22;
+  animation: fup 3.2s ease-out forwards;
+}
+@keyframes fup {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-140px) scale(0.4); }
+}
+
+/* OVERLAY inicial */
+#tap-ov {
+  position: fixed; inset: 0;
+  background: rgba(8,5,26,0.94);
+  z-index: 200;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 24px; cursor: pointer;
+}
+.tap-ic {
+  font-size: 3.4rem;
+  animation: tpulse 1.6s ease-in-out infinite;
+}
+@keyframes tpulse {
+  0%,100% { transform: scale(1); opacity: 0.8; }
+  50%     { transform: scale(1.2); opacity: 1; }
+}
+.tap-t {
+  color: rgba(255,255,255,0.92);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.18rem;
+  text-align: center;
+  line-height: 1.7;
+  padding: 0 40px;
+}
+.tap-sub {
+  color: rgba(253,216,53,0.8);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  padding: 0 40px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<!-- OVERLAY toca para iniciar -->
+<div id="tap-ov">
+  <div class="tap-ic">🌙</div>
+  <div class="tap-t">Toca para comenzar<br>una experiencia especial…</div>
+  <div class="tap-sub">✨ Se reproducirá música de fondo ✨</div>
+</div>
+
+<canvas id="stars-canvas"></canvas>
+
+<div class="scene">
+
+  <!-- Luna -->
+  <div class="moon-wrap">
+    <div class="moon"></div>
+  </div>
+
+  <!-- Tarjeta principal -->
+  <div class="card" id="main-card">
+
+    <!-- NOMBRE destacado siempre visible al inicio -->
+    <div class="name-display">
+      <span class="name-label">para ella</span>
+      <span class="name-main">Laura Vanessa<br>Cardona Solano</span>
+      <span class="name-deco">— mi lugar seguro —</span>
+    </div>
+
+    <!-- Texto que se escribe letra por letra -->
+    <div id="tw-text"><span class="cursor"></span></div>
+
+    <button class="cta-btn" id="cta-btn" style="display:none" onclick="showQ()">
+      Presiona aquí y disfruta 💖
+    </button>
+
+  </div>
+</div>
+
+<script>
+const MSG = `Con toda la calma del mundo,
+y con el corazón lleno de lo que siento,
+quiero decirte algo que nace honesto:
+
+No necesitas tener todo claro hoy.
+Tus dudas son tuyas, son válidas,
+y nunca te pediré que las apagues
+solo para hacerme sentir bien a mí.
+
+No hay prisa. No hay presión.
+No hay un reloj contando en tu contra.
+
+Solo sé que desde que llegaste,
+algo en mí encontró calma.
+Esa clase de calma que no sabía
+que le hacía falta al alma.
+
+Contigo descubrí lo que es
+tener un lugar seguro.
+Un lugar al que querer volver,
+no porque deba,
+sino porque quiero.
+
+Y si mañana todavía tienes dudas,
+aquí estaré.
+Quieto. Paciente. Presente.
+
+Porque cuando uno encuentra
+su lugar seguro,
+aprende a cuidarlo
+sin doblegar lo que lo hace especial.
+
+Eso eres tú para mí, Laura.
+Mi lugar seguro. 💜`;
+
+const WA_NUMBER = '573045217374';
+const WA_MSG    = encodeURIComponent('Sí, quiero ir a cine contigo 💜');
+
+let ci = 0, twEl, curEl, started = false;
+
+function initTW() {
+  twEl = document.getElementById('tw-text');
+  curEl = twEl.querySelector('.cursor');
+  typeNext();
+}
+
+function typeNext() {
+  if (ci < MSG.length) {
+    const c = MSG[ci];
+    twEl.insertBefore(document.createTextNode(c), curEl);
+    ci++;
+    const d = c === '\n' ? 115 : (c === ',' || c === '.' || c === '…') ? 90 : 37;
+    setTimeout(typeNext, d);
+  } else {
+    curEl.style.display = 'none';
+    setTimeout(() => {
+      document.getElementById('cta-btn').style.display = 'block';
+    }, 700);
+  }
+}
+
+function showQ() {
+  document.getElementById('main-card').innerHTML = `
+    <div class="q-text">¿Quieres ir a cine conmigo<br>la otra semana, Laura? 🎬❤️</div>
+    <div class="choices">
+      <button class="ch-btn" onclick="showFinal('Sí 💫')">Sí 💫</button>
+      <button class="ch-btn" onclick="showFinal('Claro que sí ✨')">Claro que sí ✨</button>
+    </div>`;
+  boom(6);
+}
+
+function showFinal(resp) {
+  document.getElementById('main-card').innerHTML = `
+    <div class="final-card">
+      <span class="heartbeat">💜</span>
+      <div class="final-text">Gracias, <span class="gold">Laura</span>.\n\nEsto es solo el comienzo\nde algo que prometo cuidar\ncon mucha calma y con mucho respeto.\n\nTe prometo que nunca voy a presionarte,\nque voy a respetar tus tiempos,\ny que estoy dispuesto a esperar\nlo que sea necesario.\n\nPorque tú eres mi lugar seguro.\n\nY cuando uno encuentra\nsu lugar seguro…\nno lo suelta jamás. 💜</div>
+      <button class="wa-btn" onclick="sendWhatsApp()">
+        <svg class="wa-icon" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        Enviar respuesta por WhatsApp 💚
+      </button>
+    </div>`;
+  for (let i = 0; i < 16; i++) setTimeout(() => boom(1), i * 200);
+}
+
+function sendWhatsApp() {
+  window.open('https://wa.me/' + WA_NUMBER + '?text=' + WA_MSG, '_blank');
+}
+
+function boom(n) {
+  const emojis = ['💜','💖','✨','💫','🌙','🌟','💝','🎬'];
+  for (let i = 0; i < n; i++) {
+    const h = document.createElement('div');
+    h.className = 'fheart';
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.left   = (6 + Math.random() * 86) + 'vw';
+    h.style.bottom = (12 + Math.random() * 55) + 'vh';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 3400);
+  }
+}
+
+/* ── ESTRELLAS ── */
+function drawStars() {
+  const cv  = document.getElementById('stars-canvas');
+  const ctx = cv.getContext('2d');
+  cv.width  = window.innerWidth;
+  cv.height = window.innerHeight;
+
+  const stars = Array.from({length: 260}, () => ({
+    x:     Math.random() * cv.width,
+    y:     Math.random() * cv.height,
+    r:     Math.random() * 1.7 + 0.2,
+    phase: Math.random() * Math.PI * 2,
+    spd:   Math.random() * 0.015 + 0.004,
+    warm:  Math.random() > 0.8
+  }));
+
+  const bg = ctx.createLinearGradient(0, 0, 0, cv.height);
+  bg.addColorStop(0,    '#08051a');
+  bg.addColorStop(0.45, '#110830');
+  bg.addColorStop(1,    '#1c0a3a');
+
+  (function frame() {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    stars.forEach(s => {
+      s.phase += s.spd;
+      const a = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.warm
+        ? `rgba(255,240,180,${a})`
+        : `rgba(210,200,255,${a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  })();
+}
+
+/* ── MÚSICA ── */
+function startMusic() {
+  const yt = document.createElement('iframe');
+  yt.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;bottom:0;left:0;border:none;pointer-events:none;';
+  yt.allow        = 'autoplay; encrypted-media';
+  yt.allowFullscreen = false;
+  // Mi Lugar Seguro — Jey Wheeler  (video ID verificado)
+  yt.src = 'https://www.youtube.com/embed/4qmP5Gu8pR8?autoplay=1&loop=1&playlist=4qmP5Gu8pR8&controls=0&mute=0&enablejsapi=1';
+  document.body.appendChild(yt);
+}
+
+/* ── INICIO ── */
+document.getElementById('tap-ov').addEventListener('click', function() {
+  this.style.display = 'none';
+  if (!started) {
+    started = true;
+    startMusic();
+    initTW();
+  }
+});
+
+drawStars();
+window.addEventListener('resize', drawStars);
+</script>
+</body>
+</html>
